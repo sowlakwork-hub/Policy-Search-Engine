@@ -4,7 +4,7 @@ A semantic search and question-answering app over company policy documents. Uplo
 
 ## 🔴 Live Demo
 
-**👉 [PASTE-YOUR-STREAMLIT-LINK-HERE](PASTE-YOUR-STREAMLIT-LINK-HERE)**
+**👉 **
 
 **How to try it:**
 1. Open the link. The first load may take about 30 seconds while the app wakes up.
