@@ -85,6 +85,6 @@ I also built a larger local version of this project with a **FastAPI** backend, 
 
 ## 👩‍💻 Author
 
-**Saraswathi**
+**Sowmya Lakshmi**
 B.Tech Information Technology | BS Data Science and Applications, IIT Madras
 GitHub: [sowlakwork-hub](https://github.com/sowlakwork-hub)
