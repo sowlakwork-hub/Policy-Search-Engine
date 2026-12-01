@@ -1,0 +1,25 @@
+# Virtual Environment
+venv/
+.venv/
+Env/
+env/
+
+# Python caching
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Databases & Indexes
+chroma_db/
+
+# Application Secrets & Logs
+.env
+.env*.local
+logs/
+*.log
+
+# Streamlit temporary folders
+.streamlit/
+!st_config.toml
