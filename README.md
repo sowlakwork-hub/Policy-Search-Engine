@@ -1,128 +1,90 @@
-# Policy Search Engine (PRJ-086)
+# 🔍 Policy Search Engine
 
-A GenAI semantic search and question-answering system over company policies, circulars, and procedures.
+A semantic search and question-answering app over company policy documents. Upload a policy file, ask a question in plain English, and get the most relevant policy section, even when you use different words from the document.
 
-## Project Details
-- **Project Code**: PRJ-086
-- **Project Name**: Policy Search Engine
-- **Category**: Semantic Search Systems
-- **Domain**: Operations
-- **Focus**: GenAI / RAG (Retrieval-Augmented Generation)
+## 🔴 Live Demo
 
----
+**👉 [PASTE-YOUR-STREAMLIT-LINK-HERE](PASTE-YOUR-STREAMLIT-LINK-HERE)**
 
-## Problem Statement
-Traditional keyword-based policy searches fail to capture the intent behind natural language queries. Employees asking indirect questions, using synonyms, or making spelling errors (e.g. searching "medicl insurence" instead of "medical insurance") are often met with zero results. Additionally, generating answers by selecting a single sentence prefixed with "According to company policy" does not provide contextual, comprehensive answers. This project implements a robust, grounded, and high-performance Retrieval-Augmented Generation (RAG) system to solve these issues.
+**How to try it:**
+1. Open the link. The first load may take about 30 seconds while the app wakes up.
+2. Upload `Company Policy Handbook.pdf` from this repository.
+3. Ask a question such as *"What is the leave policy?"* or *"How do I claim travel reimbursement?"*
 
-## Project Objective
-To develop a modular, explainable, and performant GenAI RAG system that indexes company policies (PDF, DOCX, TXT) into a persistent vector database (Chroma), processes natural language queries with typo-tolerance, performs semantic retrieval, and generates grounded, cited answers using Google Gemini.
+## ❓ Problem
 
----
+Keyword search fails when employees phrase a question differently from the document. Asking about a "vacation" finds nothing if the policy says "annual leave". This project searches by **meaning** instead of exact words.
 
-## Technical Stack & Architecture
+## ✨ Features
+
+- Upload **PDF, DOCX or TXT** policy files
+- **Semantic search** using sentence embeddings
+- **Query expansion** that maps everyday words to policy terms (for example, vacation → annual leave)
+- Adjustable **confidence threshold** and **top-k results**
+- **Match scores** and the matching policy sections shown for every answer
+- Chat-style interface built with Streamlit
+
+## 🧠 How It Works
 
 ```
-                 Streamlit Frontend (app.py)
-                           │
-                           ▼
-                  FastAPI Backend (main.py)
-                           │
-                           ▼
-             Services Layer (Core search / RAG)
-               /           │             \
-              ▼            ▼              ▼
-       LangChain       Chroma DB    Google Gemini API
-     (Text Splitting) (Vector Store) (Grounded generation)
+Upload policy file (PDF / DOCX / TXT)
+        │
+        ▼
+Extract text (pypdf / python-docx)
+        │
+        ▼
+Split into sections (120 words, 20-word overlap)
+        │
+        ▼
+Convert sections to embeddings (all-MiniLM-L6-v2)
+        │
+        ▼
+Embed the user's question
+        │
+        ▼
+Cosine similarity → rank sections → show best match
 ```
 
-- **Frontend**: Streamlit (premium UI, chat interface, sliders for confidence thresholds and top-k, source document download, result highlighting).
-- **Backend API**: FastAPI (fully documented, schemas validation, health check, index stats, query, admin rebuild).
-- **RAG Orchestrator**: LangChain (document representation, `RecursiveCharacterTextSplitter`, persistent vector store integrations).
-- **Vector Database**: Chroma (persistent disk storage under `chroma_db/`).
-- **Embedding Model**: SentenceTransformers (`all-MiniLM-L6-v2` via LangChain `HuggingFaceEmbeddings`).
-- **GenAI Provider**: Google Gemini (`gemini-1.5-flash` via LangChain `ChatGoogleGenerativeAI`).
+## 🛠️ Tech Stack
 
----
+| Area | Tools |
+|---|---|
+| Interface | Streamlit |
+| Embeddings | Sentence-Transformers (`all-MiniLM-L6-v2`) |
+| Similarity search | scikit-learn (cosine similarity) |
+| File parsing | pypdf, python-docx |
+| Language | Python |
 
-## Official 3-Week Implementation Mapping
+## 🚀 Run Locally
 
-### Week 1: Knowledge Base, Loading, and Chunking
-- Created custom document services (`document_service.py`) supporting PDF (`pypdf`), DOCX (`python-docx`), and TXT loaders.
-- Configured intelligent recursive text splitting (`RecursiveCharacterTextSplitter` with chunk size 600 and overlap 80).
-- Built baseline document upload and indexing status indicators.
-- Created Week 1 tests (`test_document_loading.py`, `test_chunking.py`).
-
-### Week 2: Semantic Retrieval, Citations, and Admin Workflow
-- Added persistent vector database (`Chroma`) and cached embedding model loading (loaded once in memory via `lru_cache`).
-- Developed metadata extraction and preservation (source filename, document type, page number, chunk ID, document hash).
-- Prevented redundant embedding rebuilding using file hashes.
-- Implemented query pre-processing (typo normalization mapping for "medicl", "insurence", etc.).
-- Developed retrieval pipeline with configurable thresholds, source filters, and keyword-matching fallbacks (`retrieval_service.py`).
-- Added admin rebuild workflow with password access control.
-- Created Week 2 tests (`test_retrieval.py`, `test_fallback.py`).
-
-### Week 3: Grounded Answers, Chat UX, APIs, and Final Polish
-- Built grounded GenAI answer-generation layer using Google Gemini (`rag_service.py`).
-- Added conversational context retention (query rewriting based on chat history).
-- Implemented dual-mode operation: falls back gracefully to local extractive summaries if no `GEMINI_API_KEY` is present.
-- Designed premium Streamlit chat UX with HTML-based result highlighting, expandable source evidence cards, and original file downloads.
-- Exposed FastAPI endpoints with input/output validation (`schemas.py`, `main.py`).
-- Completed Week 3 tests (`test_api.py`) and final report documentation.
-
----
-
-## Installation & Setup
-
-1. **Clone or Copy the Workspace**:
-   Ensure all files are placed in the root directory.
-   
-2. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Configure Environment Variables**:
-   Create a `.env` file in the root directory based on `.env.example`:
-   ```env
-   ADMIN_PASSWORD=admin123
-   GEMINI_API_KEY=AIzaSy... (optional)
-   ```
-
-4. **Start the API Backend**:
-   ```bash
-   uvicorn backend.main:app --host 127.0.0.1 --port 8000
-   ```
-
-5. **Start the Streamlit UI**:
-   ```bash
-   streamlit run app.py
-   ```
-
----
-
-## API Documentation
-Access the automatic Swagger UI docs at `http://127.0.0.1:8000/docs`.
-
-- `GET /health`: System health status check.
-- `GET /stats`: Returns active chunks, document count, and list of files.
-- `POST /index`: Uploads and chunks a single policy file.
-- `POST /query`: Processes natural language search queries with filters.
-- `POST /admin/rebuild`: Clears the Chroma database and indexes files in the directory.
-
----
-
-## Testing & Validation
-Run `pytest` to execute the automated test suite verifying loading, chunking, retrieval, fallback, and API schemas:
 ```bash
-pytest tests/
+git clone https://github.com/sowlakwork-hub/Policy-Search-Engine.git
+cd Policy-Search-Engine
+pip install -r requirements.txt
+streamlit run app.py
 ```
 
----
+Then open `http://localhost:8501` in your browser.
 
-## Limitations & Future Scope
-- **Current Limitations**: 
-  - Word documents (`.docx`) are currently treated as single combined documents since page numbers are not stored natively in DOCX files.
-  - Typo normalization relies on a static mapping for common student query spelling errors rather than a heavy, resource-intensive spellchecking model.
-- **Future Scope**:
-  - Implement optical character recognition (OCR) for scanned PDF circulars.
-  - Incorporate user role definitions (e.g. HR vs. General Employee) to restrict search visibility of sensitive policy files.
+## 🧩 Extended Version
+
+I also built a larger local version of this project with a **FastAPI** backend, **LangChain** text splitting, a **ChromaDB** vector store, and grounded answer generation with **Google Gemini**. This live demo is the lightweight version, so it runs for free without any API key.
+
+## ⚠️ Limitations
+
+- Returns the best-matching sections and does not generate a written summary
+- Query expansion uses a fixed word list, so unusual phrasing may need a lower confidence threshold
+- Scanned PDFs without selectable text are not supported (OCR is not included)
+
+## 🔮 Future Scope
+
+- Add OCR for scanned PDFs
+- Add grounded answer generation with an LLM
+- Add source citations with page numbers
+- Support multiple documents at once
+
+## 👩‍💻 Author
+
+**Saraswathi**
+B.Tech Information Technology | BS Data Science and Applications, IIT Madras
+GitHub: [sowlakwork-hub](https://github.com/sowlakwork-hub)
